@@ -9,7 +9,7 @@ PAGE = """
 <html lang="ru">
 <head>
     <meta charset="utf-8">
-    <title>Мой сервер</title>
+    <title>Мой первый сервер</title>
     <style>
         body {
             font-family: sans-serif;
@@ -52,7 +52,7 @@ PAGE = """
     </style>
 </head>
 <body>
-    <h1>Привет! Это мой сервер.</h1>
+    <h1>Привет! Это мой первый сервер.</h1>
     <p>Я его собрал сам — и он живой.</p>
     <div class="card">
         Сейчас на сервере:<br>
