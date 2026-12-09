@@ -13,7 +13,7 @@ cache = {}
 
 
 def cached_weather(city):
-    key = city.lower()
+    key = city.strip().lower()
     entry = cache.get(key)
     if entry and time.time() - entry[0] < CACHE_TTL:
         return entry[1] + " (из кэша)"
