@@ -65,6 +65,14 @@ def handle(update):
             send_message(chat_id, "Напиши так: /weather Москва")
             return
         cities = [c.strip() for c in cities_part.split(",") if c.strip()][:3]
+        unique_cities = []
+        seen_keys = set()
+        for c in cities:
+            k = c.strip().lower()
+            if k not in seen_keys:
+                seen_keys.add(k)
+                unique_cities.append(c)
+        cities = unique_cities
         answers = []
         for city in cities:
             answer = cached_weather(city) or "Не смог узнать погоду. Проверь название города."
