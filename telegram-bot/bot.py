@@ -36,11 +36,20 @@ def main():
     print("Бот запущен. Жду сообщения...")
     seen = 0
     while True:
-        params = {"offset": seen + 1, "timeout": 30}
-        r = requests.get(f"{API}/getUpdates", params=params, timeout=40)
-        r.raise_for_status()
-        for update in r.json()["result"]:
-            handle(update)
+        try:
+            params = {"offset": seen + 1, "timeout": 30}
+            r = requests.get(f"{API}/getUpdates", params=params, timeout=40)
+            r.raise_for_status()
+            updates = r.json()["result"]
+        except requests.RequestException as e:
+            print(f"Сбой сети: {e}. Подожду 10 секунд и попробую снова.")
+            time.sleep(10)
+            continue
+        for update in updates:
+            try:
+                handle(update)
+            except Exception as e:
+                print(f"Ошибка обработки обновления {update.get('update_id')}: {e}")
             seen = update["update_id"]
 
 
