@@ -2,6 +2,8 @@ import json
 import os
 import time
 import requests
+import logging
+logging.basicConfig(level=logging.INFO)
 from config import CACHE_TTL, MAX_CITIES, TOKEN_FILE
 from weather import get_weather
 
@@ -16,7 +18,9 @@ def cached_weather(city):
     key = city.strip().lower()
     entry = cache.get(key)
     if entry and time.time() - entry[0] < CACHE_TTL:
+        logging.info("Ответ для %s отдан из кэша", city)
         return entry[1] + " (из кэша)"
+        logging.info("Кэша для %s нет — запрашиваю API", city)
     answer = get_weather(city)
     if answer:
         cache[key] = (time.time(), answer)
@@ -43,14 +47,18 @@ def load_cache():
 
 
 def send_message(chat_id, text):
-    """Отправляет сообщение в чат."""
+    """Отправляет сообщение в чат с повторными попытками."""
     params = {"chat_id": chat_id, "text": text}
-    try:
-        r = requests.post(f"{API}/sendMessage", params=params, timeout=10)
-        if r.status_code != 200:
-            logging.error("sendMessage %s: %s", r.status_code, r.text)
-    except requests.RequestException as e:
-        logging.error("sendMessage недоступен: %s", e)
+    for attempt in range(1, 4):
+        try:
+            r = requests.post(f"{API}/sendMessage", params=params, timeout=10)
+            if r.status_code == 200:
+                return
+            logging.error("sendMessage %s: %s (попытка %s)", r.status_code, r.text, attempt)
+        except requests.RequestException as e:
+            logging.error("sendMessage недоступен: %s (попытка %s)", e, attempt)
+        time.sleep(3)
+    logging.error("sendMessage не удалось после 3 попыток")
 
 
 
@@ -66,15 +74,16 @@ def handle(update):
     elif text == "/help":
         send_message(chat_id, "Команды:\n"
                       "/weather Москва — погода в городе\n"
-                      "/weather Москва, Питер — сразу несколько городов (через запятую, максимум 3)")
+                      "/weather Москва, Питер — сразу несколько городов (через запятую)")
     elif text.startswith("/weather"):
         cities_part = text[len("/weather"):].strip()
         if not cities_part:
             send_message(chat_id, "Напиши так: /weather Москва")
             return
-        cities = [c.strip() for c in cities_part.split(",") if c.strip()][:3]
+        cities = [c.strip() for c in cities_part.split(",") if c.strip()]
         unique_cities = []
         seen_keys = set()
+        cities = [c.strip() for c in cities if c.strip()]
         for c in cities:
             k = c.strip().lower()
             if k not in seen_keys:
