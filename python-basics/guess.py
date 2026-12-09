@@ -26,13 +26,28 @@ def check_guess(guess, secret):
 def main():
     secret = random.randint(1, 100)
     attempts = 0
+    history = []
+    best = None
     print("Я загадал число от 1 до 100. Угадай!")
 
     while True:
+        guess = ask_guess()
         attempts += 1
-        if check_guess(ask_guess(), secret):
+        history.append(guess)
+
+        if check_guess(guess, secret):
             print(f"Попыток: {attempts}")
+            if best is None or attempts < best:
+                best = attempts
+                print("Новый рекорд!")
+            print("Все догадки:", history)
             break
+
+    higher = 0
+    for g in history:
+        if g > secret:
+            higher += 1
+    print(f"Догадок больше загаданного: {higher}")
 
 
 main()
