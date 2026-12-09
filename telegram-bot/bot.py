@@ -1,17 +1,16 @@
 import time
 import requests
+from config import CACHE_TTL, MAX_CITIES, TOKEN_FILE
 from weather import get_weather
 
 
-TOKEN = open("token.txt").read().strip()
+TOKEN = open(TOKEN_FILE).read().strip()
 API = f"https://api.telegram.org/bot{TOKEN}"
 
-CACHE_TTL = 600  # секунд, сколько живёт ответ в кэше
-cache = {}       # город -> (время запроса, текст ответа)
+cache = {}
 
 
 def cached_weather(city):
-    """Возвращает погоду, при повторном запросе берёт из кэша."""
     key = city.lower()
     entry = cache.get(key)
     if entry and time.time() - entry[0] < CACHE_TTL:
