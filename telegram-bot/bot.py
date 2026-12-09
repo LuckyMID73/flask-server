@@ -38,7 +38,8 @@ def load_cache():
         with open(CACHE_FILE, "r", encoding="utf-8") as f:
             cache = json.load(f)
     except (json.JSONDecodeError, OSError):
-        cache = {}
+        logging.exception("Ошибка запроса погоды для %s", city)
+    cache = {}
 
 
 def send_message(chat_id, text):
