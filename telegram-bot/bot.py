@@ -44,7 +44,13 @@ def load_cache():
 def send_message(chat_id, text):
     """Отправляет сообщение в чат."""
     params = {"chat_id": chat_id, "text": text}
-    requests.post(f"{API}/sendMessage", params=params, timeout=10)
+    try:
+        r = requests.post(f"{API}/sendMessage", params=params, timeout=10)
+        if r.status_code != 200:
+            logging.error("sendMessage %s: %s", r.status_code, r.text)
+    except requests.RequestException as e:
+        logging.error("sendMessage недоступен: %s", e)
+
 
 
 def handle(update):
@@ -74,6 +80,9 @@ def handle(update):
                 seen_keys.add(k)
                 unique_cities.append(c)
         cities = unique_cities
+        if not cities:
+            send_message(chat_id, "Не нашёл ни одного города. Напиши так: /weather Москва")
+            return
         answers = []
         for city in cities:
             answer = cached_weather(city) or "Не смог узнать погоду. Проверь название города."
