@@ -1,3 +1,5 @@
+import json
+import os
 import time
 import requests
 from config import CACHE_TTL, MAX_CITIES, TOKEN_FILE
@@ -19,6 +21,23 @@ def cached_weather(city):
     if answer:
         cache[key] = (time.time(), answer)
     return answer
+CACHE_FILE = "cache.json"
+
+
+def save_cache():
+    with open(CACHE_FILE, "w", encoding="utf-8") as f:
+        json.dump(cache, f)
+
+
+def load_cache():
+    global cache
+    if not os.path.exists(CACHE_FILE):
+        return
+    try:
+        with open(CACHE_FILE, "r", encoding="utf-8") as f:
+            cache = json.load(f)
+    except (json.JSONDecodeError, OSError):
+        cache = {}
 
 
 def send_message(chat_id, text):
