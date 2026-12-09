@@ -2,3 +2,4 @@ token.txt
 venv/
 best.txt
 __pycache__/
+cache.json
