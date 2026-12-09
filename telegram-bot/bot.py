@@ -20,6 +20,7 @@ def cached_weather(city):
     answer = get_weather(city)
     if answer:
         cache[key] = (time.time(), answer)
+        save_cache()
     return answer
 CACHE_FILE = "cache.json"
 
@@ -87,6 +88,7 @@ def main():
     seen = 0
     while True:
         try:
+            load_cache()
             params = {"offset": seen + 1, "timeout": 30}
             r = requests.get(f"{API}/getUpdates", params=params, timeout=40)
             r.raise_for_status()
