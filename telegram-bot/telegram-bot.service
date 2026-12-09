@@ -6,6 +6,7 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=vboxuser
+Environment=PYTHONUNBUFFERED=1
 WorkingDirectory=/home/vboxuser/projects/telegram-bot
 ExecStart=/home/vboxuser/projects/telegram-bot/venv/bin/python3 bot.py
 Restart=on-failure

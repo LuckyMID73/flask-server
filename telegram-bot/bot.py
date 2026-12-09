@@ -6,6 +6,21 @@ from weather import get_weather
 TOKEN = open("token.txt").read().strip()
 API = f"https://api.telegram.org/bot{TOKEN}"
 
+CACHE_TTL = 600  # секунд, сколько живёт ответ в кэше
+cache = {}       # город -> (время запроса, текст ответа)
+
+
+def cached_weather(city):
+    """Возвращает погоду, при повторном запросе берёт из кэша."""
+    key = city.lower()
+    entry = cache.get(key)
+    if entry and time.time() - entry[0] < CACHE_TTL:
+        return entry[1] + " (из кэша)"
+    answer = get_weather(city)
+    if answer:
+        cache[key] = (time.time(), answer)
+    return answer
+
 
 def send_message(chat_id, text):
     """Отправляет сообщение в чат."""
@@ -21,15 +36,24 @@ def handle(update):
     text = update["message"]["text"]
 
     if text == "/start":
-        send_message(chat_id, "Привет! Я бот-справочник. Команды:\n/weather <город> — погода")
-    elif text.startswith("/weather "):
-        city = text[len("/weather "):].strip()
-        answer = get_weather(city) or "Не смог узнать погоду. Проверь название города."
-        send_message(chat_id, answer)
-    elif text == "/weather":
-        send_message(chat_id, "Напиши так: /weather Москва")
+        send_message(chat_id, "Привет! Я бот-справочник.\n/weather <города> — погода\n/help — список команд")
+    elif text == "/help":
+        send_message(chat_id, "Команды:\n"
+                      "/weather Москва — погода в городе\n"
+                      "/weather Москва, Питер — сразу несколько городов (через запятую, максимум 3)")
+    elif text.startswith("/weather"):
+        cities_part = text[len("/weather"):].strip()
+        if not cities_part:
+            send_message(chat_id, "Напиши так: /weather Москва")
+            return
+        cities = [c.strip() for c in cities_part.split(",") if c.strip()][:3]
+        answers = []
+        for city in cities:
+            answer = cached_weather(city) or "Не смог узнать погоду. Проверь название города."
+            answers.append(answer)
+        send_message(chat_id, "\n\n".join(answers))
     else:
-        send_message(chat_id, "Не понимаю. Есть команда /weather <город>")
+        send_message(chat_id, "Не понимаю. Есть команда /weather <города>")
 
 
 def main():
