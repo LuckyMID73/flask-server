@@ -15,3 +15,11 @@ systemd и journalctl — потому что цель проекта не бо�
 - save_cache() защищён от OSError
 - Контрольная тройка пройдена: пустой /weather, Химки, /weather Химки, Москва
 - README.md добавлен
+
+## 10.12.2026 — SSH по ключам, парольный вход закрыт
+- Вход по ключу уже работал (ключ был сгенерирован и добавлен раньше), алиас vbox в ~/.ssh/config
+- В /etc/ssh/sshd_config добавлены: PasswordAuthentication no, PubkeyAuthentication yes, PermitRootLogin prohibit-password
+- Проверка: sudo sshd -t перед рестартом; рестарт при живой второй сессии
+- Контроль: вход по ключу работает, PubkeyAuthentication=no → Permission denied (publickey)
+- Грабля в копилку: отсутствие строки в sshd_config ≠ запрет — действуют умолчания (пароли разрешены)
+- Сервер — Debian 13, не Ubuntu (в конспекте поправить)
