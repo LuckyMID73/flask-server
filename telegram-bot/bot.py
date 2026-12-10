@@ -61,6 +61,27 @@ def send_message(chat_id, text):
 
 
 
+
+def answer_cities(chat_id, cities_part):
+    cities = [c.strip() for c in cities_part.split(",") if c.strip()]
+    unique_cities = []
+    seen_keys = set()
+    for c in cities:
+        k = c.lower()
+        if k not in seen_keys:
+            seen_keys.add(k)
+            unique_cities.append(c)
+    if not unique_cities:
+        send_message(chat_id, "Не нашёл ни одного города. Напиши название города, например: Москва")
+        return
+    answers = []
+    for city in unique_cities:
+        answer = cached_weather(city) or "Не смог узнать погоду. Проверь название города."
+        answers.append(answer)
+    send_message(chat_id, "\n\n".join(answers))
+
+
+
 def handle(update):
     """Разбирает одно обновление и отвечает на него."""
     if "message" not in update or "text" not in update["message"]:
@@ -79,26 +100,12 @@ def handle(update):
         if not cities_part:
             send_message(chat_id, "Напиши так: /weather Москва")
             return
-        cities = [c.strip() for c in cities_part.split(",") if c.strip()]
-        unique_cities = []
-        seen_keys = set()
-        cities = [c.strip() for c in cities if c.strip()]
-        for c in cities:
-            k = c.strip().lower()
-            if k not in seen_keys:
-                seen_keys.add(k)
-                unique_cities.append(c)
-        cities = unique_cities
-        if not cities:
-            send_message(chat_id, "Не нашёл ни одного города. Напиши так: /weather Москва")
-            return
-        answers = []
-        for city in cities:
-            answer = cached_weather(city) or "Не смог узнать погоду. Проверь название города."
-            answers.append(answer)
-        send_message(chat_id, "\n\n".join(answers))
+        answer_cities(chat_id, cities_part)
     else:
-        send_message(chat_id, "Не понимаю. Есть команда /weather <города>")
+        if text.startswith("/"):
+            send_message(chat_id, "Такой команды я не знаю. Напиши название города, например: Москва")
+        elif text:
+            answer_cities(chat_id, text)
 
 
 def main():
