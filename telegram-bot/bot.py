@@ -45,8 +45,11 @@ def cached_forecast(city):
 
 
 def save_cache():
-    with open(CACHE_FILE, "w", encoding="utf-8") as f:
-        json.dump(cache, f)
+    try:
+        with open(CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump(cache, f)
+    except OSError:
+        logging.exception("Не удалось сохранить кэш")
 
 
 def load_cache():
@@ -162,7 +165,6 @@ def main():
     load_cache()
     while True:
         try:
-            load_cache()
             params = {"offset": seen + 1, "timeout": 30}
             r = requests.get(f"{API}/getUpdates", params=params, timeout=40)
             r.raise_for_status()
