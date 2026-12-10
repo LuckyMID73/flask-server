@@ -92,9 +92,10 @@ def handle(update):
     if text == "/start":
         send_message(chat_id, "Привет! Я бот-справочник.\n/weather <города> — погода\n/help — список команд")
     elif text == "/help":
-        send_message(chat_id, "Команды:\n"
-                      "/weather Москва — погода в городе\n"
-                      "/weather Москва, Питер — сразу несколько городов (через запятую)")
+        send_message(chat_id, "Что я умею:\n"
+                      "Москва — погода в городе (просто напиши название)\n"
+                      "Москва, Питер — сразу несколько городов через запятую\n"
+                      "/weather Москва — то же самое, старый добрый формат")
     elif text.startswith("/weather"):
         cities_part = text[len("/weather"):].strip()
         if not cities_part:
