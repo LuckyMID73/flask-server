@@ -3,3 +3,4 @@ venv/
 best.txt
 __pycache__/
 cache.json
+plan.md
