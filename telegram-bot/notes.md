@@ -72,3 +72,8 @@ systemd и journalctl — потому что цель проекта не бо�
 - Диагностика: systemctl status → journalctl -u → ss -tlnp → systemctl status <PID> — цепочка нашла виновника за 4 шага
 - Гонка при загрузке: кто первый встал на порт, тот и прав; проигравший лупит 5 рестартов и банится systemd
 - Решение: disable --now first-server, reset-failed + start webserver
+- Nginx как reverse proxy: sites-available/tg-bot -> sites-enabled (symlink), default удалён, nginx -t перед reload
+- proxy_pass на 127.0.0.1:8000, заголовки Host и X-Real-IP
+- NAT VirtualBox: гость недоступен снаружи напрямую; SSH (2222->22) и HTTP (8080->80) — через проброс портов
+- Диагностика проброса: Test-NetConnection (порт хоста) -> curl (код ответа) -> ufw status (фаервол гостя)
+- Прижимать приложение к 127.0.0.1, наружу — только nginx
