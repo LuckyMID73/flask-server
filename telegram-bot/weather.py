@@ -12,6 +12,25 @@ def get_weather(city):
         return None
 
 
+def get_forecast(city):
+    """Возвращает прогноз на завтра для города или None при ошибке."""
+    try:
+        r = requests.get(f"https://wttr.in/{city}?format=j1&lang=ru", timeout=5)
+        r.raise_for_status()
+        data = r.json()
+        day = data["weather"][1]  # [0] — сегодня, [1] — завтра
+        hourly = day["hourly"]
+        rain = max(int(h.get("chanceofrain", 0)) for h in hourly)
+        mid = min(hourly, key=lambda h: abs(int(h["time"]) - 1200))
+        desc = mid.get("lang_ru", mid["weatherDesc"])[0]["value"]
+        text = f"Завтра в {city}: от {day['mintempC']} до {day['maxtempC']}°C, {desc}"
+        if rain >= 40:
+            text += f", вероятность дождя {rain}%"
+        return text
+    except (requests.RequestException, KeyError, IndexError, ValueError):
+        return None
+
+
 def main():
     if len(sys.argv) < 2:
         print("Использование: python3 weather.py <город>")

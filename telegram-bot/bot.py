@@ -4,8 +4,8 @@ import time
 import requests
 import logging
 logging.basicConfig(level=logging.INFO)
-from config import CACHE_TTL, MAX_CITIES, TOKEN_FILE
-from weather import get_weather
+from config import CACHE_TTL, MAX_CITIES, TOKEN_FILE, FORECAST_TTL
+from weather import get_weather, get_forecast
 
 
 TOKEN = open(TOKEN_FILE).read().strip()
@@ -27,6 +27,21 @@ def cached_weather(city):
         save_cache()
     return answer
 CACHE_FILE = "cache.json"
+
+
+def cached_forecast(city):
+    key = city.strip().lower() + "|tomorrow"
+    entry = cache.get(key)
+    if entry and time.time() - entry[0] < FORECAST_TTL:
+        logging.info("Прогноз для %s отдан из кэша", city)
+        return entry[1] + " (из кэша)"
+    logging.info("Прогноза для %s нет — запрашиваю API", city)
+    answer = get_forecast(city)
+    if answer:
+        cache[key] = (time.time(), answer)
+        save_cache()
+    return answer
+
 
 
 def save_cache():
@@ -82,6 +97,28 @@ def answer_cities(chat_id, cities_part):
 
 
 
+
+
+
+def answer_forecast(chat_id, cities_part):
+    cities = [c.strip() for c in cities_part.split(",") if c.strip()]
+    unique_cities = []
+    seen = set()
+    for c in cities:
+        k = c.lower()
+        if k not in seen:
+            seen.add(k)
+            unique_cities.append(c)
+    if not unique_cities:
+        send_message(chat_id, "Не нашёл ни одного города. Напиши название города, например: Москва")
+        return
+    answers = []
+    for city in unique_cities:
+        answer = cached_forecast(city) or "Не смог узнать прогноз. Проверь название города."
+        answers.append(answer)
+    send_message(chat_id, "\n\n".join(answers))
+
+
 def handle(update):
     """Разбирает одно обновление и отвечает на него."""
     if "message" not in update or "text" not in update["message"]:
@@ -93,15 +130,25 @@ def handle(update):
         send_message(chat_id, "Привет! Я бот-справочник.\n/weather <города> — погода\n/help — список команд")
     elif text == "/help":
         send_message(chat_id, "Что я умею:\n"
-                      "Москва — погода в городе (просто напиши название)\n"
-                      "Москва, Питер — сразу несколько городов через запятую\n"
-                      "/weather Москва — то же самое, старый добрый формат")
+                      "Москва — погода сейчас (просто напиши название)\n"
+                      "Москва, Питер — несколько городов через запятую\n"
+                      "/tomorrow Москва — прогноз на завтра\n"
+                      "завтра Москва — то же самое без слэша\n"
+                      "/weather Москва — то же самое, старый формат")
     elif text.startswith("/weather"):
         cities_part = text[len("/weather"):].strip()
         if not cities_part:
             send_message(chat_id, "Напиши так: /weather Москва")
             return
         answer_cities(chat_id, cities_part)
+    elif text.startswith("/tomorrow"):
+        cities_part = text[len("/tomorrow"):].strip()
+        if not cities_part:
+            send_message(chat_id, "Напиши так: /tomorrow Москва")
+            return
+        answer_forecast(chat_id, cities_part)
+    elif text.lower().startswith("завтра"):
+        answer_forecast(chat_id, text[len("завтра"):].strip())
     else:
         if text.startswith("/"):
             send_message(chat_id, "Такой команды я не знаю. Напиши название города, например: Москва")
