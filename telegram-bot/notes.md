@@ -68,3 +68,7 @@ systemd и journalctl — потому что цель проекта не бо�
 - Урок: фон VirtualBox (vmwgfx, iTCO_wdt, ssh-generator) в err — это шум, не поломка
 - Находка: webserver.service падает при старте — разобрать отдельно
 - Урок: sshd экранирует не-ASCII в логах как \320\275... (восьмеричный UTF-8)
+- Детектив: webserver.service падал на старте — порт 8000 занял first-server.service (два юнита на один app.py)
+- Диагностика: systemctl status → journalctl -u → ss -tlnp → systemctl status <PID> — цепочка нашла виновника за 4 шага
+- Гонка при загрузке: кто первый встал на порт, тот и прав; проигравший лупит 5 рестартов и банится systemd
+- Решение: disable --now first-server, reset-failed + start webserver
