@@ -104,6 +104,7 @@ def handle(update):
 def main():
     print("Бот запущен. Жду сообщения...")
     seen = 0
+    load_cache()
     while True:
         try:
             load_cache()
