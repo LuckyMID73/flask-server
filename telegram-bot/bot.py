@@ -20,7 +20,7 @@ def cached_weather(city):
     if entry and time.time() - entry[0] < CACHE_TTL:
         logging.info("Ответ для %s отдан из кэша", city)
         return entry[1] + " (из кэша)"
-        logging.info("Кэша для %s нет — запрашиваю API", city)
+    logging.info("Кэша для %s нет — запрашиваю API", city)
     answer = get_weather(city)
     if answer:
         cache[key] = (time.time(), answer)
@@ -42,8 +42,7 @@ def load_cache():
         with open(CACHE_FILE, "r", encoding="utf-8") as f:
             cache = json.load(f)
     except (json.JSONDecodeError, OSError):
-        logging.exception("Ошибка запроса погоды для %s", city)
-    cache = {}
+        logging.exception("Не удалось прочитать кэш из %s", CACHE_FILE)
 
 
 def send_message(chat_id, text):
