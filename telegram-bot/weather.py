@@ -1,5 +1,9 @@
 import sys
+import logging
 import requests
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+log = logging.getLogger(__name__)
 
 
 def get_weather(city):
@@ -8,7 +12,8 @@ def get_weather(city):
         r = requests.get(f"https://wttr.in/{city}?format=3", timeout=5)
         r.raise_for_status()
         return r.text.strip()
-    except requests.RequestException:
+    except requests.RequestException as exc:
+        log.warning("Ошибка API для %s: %s", city, exc)
         return None
 
 
@@ -27,7 +32,8 @@ def get_forecast(city):
         if rain >= 40:
             text += f", вероятность дождя {rain}%"
         return text
-    except (requests.RequestException, KeyError, IndexError, ValueError):
+    except (requests.RequestException, KeyError, IndexError, ValueError) as exc:
+        log.warning("Ошибка прогноза для %s: %r", city, exc)
         return None
 
 
