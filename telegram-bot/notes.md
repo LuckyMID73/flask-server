@@ -56,3 +56,6 @@ systemd и journalctl — потому что цель проекта не бо�
 - fail2ban: jail.local с ignoreip (127.0.0.1/8, ::1, 10.0.2.2), maxretry 5 / bantime 10m
 - Грабли: fail2ban-client сразу после restart ловит гонку — сокет ещё не готов, подождать пару секунд
 - Тест белого списка: попытки с хоста считаются в failed, бан не срабатывает
+- fail2ban: jail.local с ignoreip (127.0.0.1/8, ::1, 10.0.2.2), maxretry 5 / bantime 10m
+- Грабли: fail2ban-client сразу после restart ловит гонку — сокет ещё не готов
+- Тест белого списка: попытки с хоста считаются в failed, бан не срабатывает
