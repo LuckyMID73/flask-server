@@ -77,3 +77,10 @@ systemd и journalctl — потому что цель проекта не бо�
 - NAT VirtualBox: гость недоступен снаружи напрямую; SSH (2222->22) и HTTP (8080->80) — через проброс портов
 - Диагностика проброса: Test-NetConnection (порт хоста) -> curl (код ответа) -> ufw status (фаервол гостя)
 - Прижимать приложение к 127.0.0.1, наружу — только nginx
+- Nginx как reverse proxy: sites-available/tg-bot -> sites-enabled (symlink), default удалён, nginx -t перед reload
+- proxy_pass на 127.0.0.1:8000, заголовки Host и X-Real-IP
+- NAT VirtualBox: снаружи гость недоступен напрямую; SSH (2222->22) и HTTP (8080->80) — через проброс портов
+- Правило проброса применяется только после OK в обоих окнах настроек
+- Диагностика: Test-NetConnection (порт хоста) -> curl (код) -> ufw status (фаервол гостя)
+- Flask прижат к 127.0.0.1, наружу — только nginx
+- app.py живёт в ~/share/, sudo нужен для systemctl, но не для своих файлов
