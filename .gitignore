@@ -1,0 +1,3 @@
+# runtime-данные: меняются сами, в git не нужны
+alerts.log
+telegram-bot/users.json
