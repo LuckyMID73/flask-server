@@ -3,7 +3,13 @@ import os
 import time
 import requests
 import logging
-logging.basicConfig(level=logging.INFO)
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s"
+)
+log = logging.getLogger("bot")
+
 from config import CACHE_TTL, MAX_CITIES, TOKEN_FILE, FORECAST_TTL
 from weather import get_weather, get_forecast
 
