@@ -1,0 +1,11 @@
+token.txt
+users.json
+cache.json
+venv
+__pycache__
+.git
+notes.md
+notes.md.bak
+plan.md
+weirdness
+telegram-bot.service
