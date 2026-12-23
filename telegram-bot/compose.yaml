@@ -1,0 +1,12 @@
+services:
+  weatherbot:
+    build: .
+    image: weatherbot
+    container_name: weatherbot
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./token.txt:/app/token.txt:ro
+      - ./users.json:/app/users.json
+      - ./cache.json:/app/cache.json

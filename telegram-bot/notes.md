@@ -93,3 +93,28 @@
 ## Дальше
 - При лицензии: установка SE 1.8, первый заход в PARSEC на живой системе.
 - Практика по юнитам: добавить в boot-note.service зависимости и обработку сбоев.
+
+## 18.12 — Логи и двойник в Docker
+
+Сделали:
+- Логирование в handle: log.info("msg from %s: %s", chat_id, text)
+- Контейнер weatherbot: -e PYTHONUNBUFFERED=1, монтирование token.txt/users.json/cache.json
+
+Грабли:
+1. log.info вставлен ДО присваивания text -> NameError. sed-вставки проверять глазами; try/except в main спас.
+2. Пустые docker logs = буферизация stdout -> PYTHONUNBUFFERED=1 (постоянно: CMD ["python3","-u","bot.py"] в Dockerfile).
+3. 409 Conflict = второй клиент того же токена. Ищем: docker ps -a, а не kill. Двойник: контейнер tg-weather-bot 4 дня, restart-политика воскресала его.
+4. Процессы контейнеров стопим через docker stop/rm, не kill.
+5. docker logs хранит историю с рождения контейнера — свежее через --since 2m.
+6. Вставлять текст в терминал = исполнять как команды. Проверяй фокус перед Ctrl+V.
+
+Команды дня:
+docker logs --since 2m weatherbot
+docker ps -a   # инвентаризация перед новым запуском
+
+TODO: перевыпустить токен (@BotFather -> Revoke -> token.txt -> stop+rm+run weatherbot). Дальше: compose.yaml, судьба cron 7:30.
+
+## 18.12 (продолжение): переезд на compose.yaml
+- docker compose up -d --build = build + run одной командой; конфиг (env, монтирования, restart) живёт в git.
+- down/up — полный цикл жизни бота.
+- morning.py остаётся через cron на хосте; перенос в compose — отдельный шаг на будущее.

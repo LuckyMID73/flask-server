@@ -160,6 +160,7 @@ def handle(update):
         return
     chat_id = update["message"]["chat"]["id"]
     text = update["message"]["text"]
+    log.info("msg from %s: %s", chat_id, text)
     u = get_user(chat_id)
 
     if text == "/start":
